@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Synaptrix – Cognitive Forensics Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- FIXED FAVICON -->
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f4f7fb;
+  color: #1e293b;
+}
+
+/* Header */
+header {
+  padding: 18px 30px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+header img {
+  height: 48px;
+  width: 48px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+header h1 {
+  margin: 0;
+  color: #1f3b8b;
+}
+header p {
+  margin: 4px 0 0;
+  color: #64748b;
+}
+
+/* Layout */
+.main {
+  display: flex;
+  height: calc(100vh - 80px);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: #0f1c3f;
+  color: #fff;
+  padding: 20px;
+}
+.sidebar .logo-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+.sidebar li {
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sidebar li.active,
+.sidebar li:hover {
+  background: #1f3b8b;
+}
+
+/* Content */
+.container {
+  flex: 1;
+  padding: 20px;
+}
+
+/* Dashboard Grid */
+#mainContent {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 20px;
+}
+
+/* Panels */
+.panel {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+.panel h2 {
+  margin-top: 0;
+  color: #1f3b8b;
+}
+
+/* Incident List */
+.incident {
+  padding: 12px;
+  border-left: 6px solid;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.incident.active {
+  background: #eef2ff;
+}
+.high { border-color: #ef4444; }
+.medium { border-color: #f59e0b; }
+
+/* Timeline */
+.timeline {
+  border-left: 3px solid #1f3b8b;
+  padding-left: 18px;
+}
+.event {
+  margin-bottom: 16px;
+  position: relative;
+}
+.event::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background: #1f3b8b;
+  border-radius: 50%;
+}
+
+/* Cognitive */
+.intent-box {
+  background: #eef2ff;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.bar {
+  height: 10px;
+  background: #c7d2fe;
+  border-radius: 5px;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #1f3b8b, #4f6fff);
+}
+
+/* Coming Soon */
+#comingSoon {
+  display: none;
+  text-align: center;
+  padding: 80px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="display:flex; gap:14px; align-items:center;">
+    <!-- FIXED LOGO -->
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Synaptrix Logo">
+    <div>
+      <h1>Synaptrix</h1>
+      <p>Where digital evidence meets human reasoning</p>
+      <p style="font-size:12px;">Last Updated: <span id="liveTime">--</span></p>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="sidebar">
+    <div class="logo-box" onclick="showMain()">
+      <strong>Synaptrix</strong>
+    </div>
+
+    <ul>
+      <li class="active" onclick="showMain()">Incidents</li>
+      <li onclick="showComing(this)">Forensics</li>
+      <li onclick="showComing(this)">Reports</li>
+    </ul>
+  </div>
+
+  <div class="container">
+
+    <div id="mainContent">
+
+      <div class="panel">
+        <h2>Incident Dashboard</h2>
+
+        <div class="incident high active" onclick="loadIncident('privilege', this)">
+          <strong>Privilege Escalation</strong><br>
+          <small>HIGH Severity</small>
+        </div>
+
+        <div class="incident medium" onclick="loadIncident('remote', this)">
+          <strong>Unauthorized Remote Access</strong><br>
+          <small>MEDIUM Severity</small>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Forensic Timeline</h2>
+        <div id="timeline" class="timeline"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Cognitive Explanation</h2>
+
+        <div class="intent-box">
+          <strong>What Likely Happened</strong>
+          <p id="summary"></p>
+        </div>
+
+        <div class="intent-box">
+          <strong>Attacker Intent</strong>
+          <p id="intent"></p>
+
+          <strong>Confidence</strong>
+          <div class="bar">
+            <span id="confidence"></span>
+          </div>
+        </div>
+
+        <div class="intent-box">
+          <strong>Recommended Response</strong>
+          <ul id="response"></ul>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="comingSoon" class="panel">
+      <h2>Coming Soon</h2>
+      <p>Advanced forensic analysis & reporting modules.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+async function loadIncident(type, el) {
+  document.querySelectorAll('.incident').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const response = await fetch(`/api/incident/${type}`);
+  const data = await response.json();
+
+  const t = document.getElementById("timeline");
+  t.innerHTML = "";
+  data.timeline.forEach(e => {
+    const div = document.createElement("div");
+    div.className = "event";
+    div.textContent = e;
+    t.appendChild(div);
+  });
+
+  document.getElementById("summary").textContent = data.summary;
+  document.getElementById("intent").textContent = data.intent;
+  document.getElementById("confidence").style.width = data.confidence + "%";
+
+  const r = document.getElementById("response");
+  r.innerHTML = "";
+  data.response.forEach(a => {
+    const li = document.createElement("li");
+    li.textContent = a;
+    r.appendChild(li);
+  });
+}
+
+function showMain() {
+  document.getElementById("comingSoon").style.display = "none";
+  document.getElementById("mainContent").style.display = "grid";
+  document.querySelectorAll('.sidebar li').forEach(i => i.classList.remove('active'));
+  document.querySelector('.sidebar li').classList.add('active');
+}
+
+function showComing(el) {
+  document.getElementById("mainContent").style.display = "none";
+  document.getElementById("comingSoon").style.display = "block";
+  document.querySelectorAll('.sidebar li').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function updateISTTime() {
+  const now = new Date();
+  const options = {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  };
+  document.getElementById("liveTime").textContent =
+    new Intl.DateTimeFormat('en-IN', options).format(now) + " IST";
+}
+
+setInterval(updateISTTime, 1000);
+updateISTTime();
+
+window.onload = () => {
+  loadIncident("privilege", document.querySelector(".incident"));
+};
+</script>
+
+</body>
+</html>
